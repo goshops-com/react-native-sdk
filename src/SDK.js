@@ -647,6 +647,15 @@ class SDK {
 
   // ==================== Gopersonal Search API v2 ====================
 
+  // Tells search which session is asking. A search must still work without it.
+  async searchHeaders() {
+    const token = await AsyncStorage.getItem(GPTOKEN_KEY).catch(() => null);
+    return {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    };
+  }
+
   async searchV2(query, options = {}) {
     try {
       const projectId = options.projectId || await AsyncStorage.getItem(PROJECT_KEY);
@@ -668,7 +677,7 @@ class SDK {
 
       const response = await fetch("https://search.gopersonal.ai/search", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await this.searchHeaders(),
         body: JSON.stringify(body),
       });
 
@@ -744,7 +753,7 @@ class SDK {
 
       const response = await fetch("https://search.gopersonal.ai/search/page", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await this.searchHeaders(),
         body: JSON.stringify(body),
       });
 
@@ -772,7 +781,7 @@ class SDK {
 
       const response = await fetch("https://search.gopersonal.ai/similar-products?rerank=true", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await this.searchHeaders(),
         body: JSON.stringify(body),
       });
 
